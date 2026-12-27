@@ -40,9 +40,11 @@ my-data/
 
 ## Wanted — pick one and ship it
 
-**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
+**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Google Calendar · Gmail · Notion · Obsidian · Apple Notes · Google Tasks · Google Chat · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
 
 Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md).
+
+Not into parsers? There are also small CLI/docs issues labelled `good first issue`: `unexport stats`, `--format json`, `unexport search`, date filters, FAQ.
 
 ## How it works
 
