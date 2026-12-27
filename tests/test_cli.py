@@ -487,3 +487,93 @@ def test_stats_rejects_non_object_manifest_line(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "manifest.jsonl:1" in err
     assert "JSON object" in err
+
+
+def _demo_items():
+    from unexport.models import Item
+
+    return [
+        Item(source="demo", kind="note", title="Old", body="a", created_at="2023-12-31T23:59:59+00:00"),
+        Item(source="demo", kind="note", title="Start", body="b", created_at="2024-01-01"),
+        Item(source="demo", kind="note", title="Middle", body="c", created_at="2024-06-15T12:00:00Z"),
+        Item(source="demo", kind="note", title="End", body="d", created_at="2024-12-31T23:59:59+00:00"),
+        Item(source="demo", kind="note", title="Next", body="e", created_at="2025-01-01T00:00:00+00:00"),
+        Item(source="demo", kind="note", title="Undated", body="f", created_at=None),
+    ]
+
+
+def test_convert_date_range_is_inclusive(tmp_path, capsys, monkeypatch):
+    from unexport import cli
+
+    monkeypatch.setattr(cli, "extract", lambda root, chosen: iter(_demo_items()))
+    out = tmp_path / "out"
+    args = ["convert", str(FIXTURES / "whatsapp"), "-o", str(out), "--format", "json"]
+    assert main([*args, "--since", "2024-01-01", "--until", "2024-12-31"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert [item["title"] for item in payload["items"]] == ["Start", "Middle", "End"]
+    assert sorted(p.name for p in (out / "demo").glob("*.md")) == ["end.md", "middle.md", "start.md"]
+
+
+def test_convert_since_and_until_work_alone(tmp_path, capsys, monkeypatch):
+    from unexport import cli
+
+    monkeypatch.setattr(cli, "extract", lambda root, chosen: iter(_demo_items()))
+    out = tmp_path / "out"
+    base = ["convert", str(FIXTURES / "whatsapp"), "-o", str(out), "--format", "json"]
+
+    assert main([*base, "--since", "2024-06-15T12:00:01Z"]) == 0
+    since_titles = [i["title"] for i in json.loads(capsys.readouterr().out)["items"]]
+    assert since_titles == ["End", "Next"]
+
+    assert main([*base, "--until", "2024-06-15"]) == 0
+    until_titles = [i["title"] for i in json.loads(capsys.readouterr().out)["items"]]
+    assert until_titles == ["Old", "Start", "Middle"]
+
+
+def test_convert_without_dates_keeps_undated_items(tmp_path, capsys, monkeypatch):
+    from unexport import cli
+
+    monkeypatch.setattr(cli, "extract", lambda root, chosen: iter(_demo_items()))
+    out = tmp_path / "out"
+    assert main(["convert", str(FIXTURES / "whatsapp"), "-o", str(out), "--format", "json"]) == 0
+    titles = [i["title"] for i in json.loads(capsys.readouterr().out)["items"]]
+    assert titles == ["Old", "Start", "Middle", "End", "Next", "Undated"]
+
+
+def test_convert_dry_run_applies_date_filters(tmp_path, capsys, monkeypatch):
+    from unexport import cli
+
+    monkeypatch.setattr(cli, "extract", lambda root, chosen: iter(_demo_items()))
+    out = tmp_path / "out"
+    assert main(["convert", str(FIXTURES / "whatsapp"), "-o", str(out), "--dry-run", "--until", "2023-12-31"]) == 0
+    text = capsys.readouterr().out
+    assert "Old" in text
+    assert "Start" not in text
+    assert "1 items would be written" in text
+    assert not out.exists()
+
+
+def test_convert_rejects_bad_dates_with_exit_2(tmp_path, capsys):
+    out = tmp_path / "out"
+    for flag, value in (("--since", "yesterday"), ("--until", "2024-13-01"), ("--since", "2024-01-01T25:00:00")):
+        assert main(["convert", str(FIXTURES / "whatsapp"), "-o", str(out), flag, value]) == 2
+        err = capsys.readouterr().err
+        assert flag in err
+        assert "YYYY-MM-DD" in err
+    assert not out.exists()
+
+
+def test_convert_rejects_since_after_until(tmp_path, capsys):
+    out = tmp_path / "out"
+    assert main(["convert", str(FIXTURES / "whatsapp"), "-o", str(out), "--since", "2024-02-01", "--until", "2024-01-31"]) == 2
+    assert "--since is after --until" in capsys.readouterr().err
+
+
+def test_convert_reports_empty_date_range(tmp_path, capsys, monkeypatch):
+    from unexport import cli
+
+    monkeypatch.setattr(cli, "extract", lambda root, chosen: iter(_demo_items()))
+    out = tmp_path / "out"
+    assert main(["convert", str(FIXTURES / "whatsapp"), "-o", str(out), "--since", "2030-01-01"]) == 1
+    assert "date range" in capsys.readouterr().err
+    assert not out.exists()

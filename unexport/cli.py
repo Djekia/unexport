@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__
 from .anonymize import anonymize_file
 from .core import cleanup, detect, extract, registry, unpack
+from .dates import filter_items, parse_since, parse_until
 from .stats import ManifestError, read_manifest, render_stats
 from .search import render_matches, search_folder
 from .writers import write_items
@@ -48,6 +49,15 @@ def _cmd_detect(args: argparse.Namespace) -> int:
 def _cmd_convert(args: argparse.Namespace) -> int:
     path = Path(args.path)
     outdir = Path(args.output)
+    try:
+        since = parse_since(args.since) if args.since is not None else None
+        until = parse_until(args.until) if args.until is not None else None
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if since is not None and until is not None and since > until:
+        print("--since is after --until.", file=sys.stderr)
+        return 2
     reg = registry()
     chosen = None
     if args.extractor:
@@ -65,6 +75,12 @@ def _cmd_convert(args: argparse.Namespace) -> int:
     if not items:
         print("Nothing to convert: no items were produced.", file=sys.stderr)
         return 1
+
+    if since is not None or until is not None:
+        items = filter_items(items, since, until)
+        if not items:
+            print("Nothing to convert: no items fall in the given date range.", file=sys.stderr)
+            return 1
 
     if args.dry_run:
         if args.format == "json":
@@ -258,6 +274,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-e", "--extractor", help="force a specific extractor")
     p.add_argument("--format", choices=("text", "json"), default="text", help="summary format (default: text)")
     p.add_argument("--dry-run", action="store_true", help="list items without writing files")
+    p.add_argument("--since", metavar="DATE", help="only items created on or after DATE (YYYY-MM-DD or ISO datetime); undated items are dropped")
+    p.add_argument("--until", metavar="DATE", help="only items created on or before DATE (YYYY-MM-DD covers the whole day)")
     p.set_defaults(func=_cmd_convert)
 
     p = sub.add_parser("stats", help="summarise an output folder")
