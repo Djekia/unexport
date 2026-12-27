@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__
 from .anonymize import anonymize_file
 from .core import cleanup, detect, extract, registry, unpack
+from .search import render_matches, search_folder
 from .writers import write_items
 
 _TEXT_SUFFIXES = {".json", ".jsonl", ".js", ".txt", ".md", ".csv", ".html", ".xml", ".yaml", ".yml"}
@@ -98,6 +99,19 @@ def _iter_text_files(path: Path):
     for file in sorted(path.rglob("*")):
         if file.is_file() and file.suffix.lower() in _TEXT_SUFFIXES:
             yield file
+
+
+def _cmd_search(args: argparse.Namespace) -> int:
+    if not args.query.strip():
+        print("Search query must not be empty.", file=sys.stderr)
+        return 2
+    folder = Path(args.path)
+    if not folder.is_dir():
+        print(f"Not found: {folder}", file=sys.stderr)
+        return 1
+    matches = search_folder(folder, args.query)
+    print(render_matches(matches))
+    return 0
 
 
 def _cmd_anonymize(args: argparse.Namespace) -> int:
@@ -233,6 +247,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--format", choices=("text", "json"), default="text", help="summary format (default: text)")
     p.add_argument("--dry-run", action="store_true", help="list items without writing files")
     p.set_defaults(func=_cmd_convert)
+
+    p = sub.add_parser("search", help="search converted Markdown for a literal string")
+    p.add_argument("query", help="case-insensitive literal text to find")
+    p.add_argument("path", nargs="?", default="unexported", help="output folder (default: unexported)")
+    p.set_defaults(func=_cmd_search)
 
     p = sub.add_parser("anonymize", help="scrub emails, phones, IPs and tokens from text files")
     p.add_argument("path")

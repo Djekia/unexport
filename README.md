@@ -44,7 +44,7 @@ my-data/
 
 Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md). Stuck on a real export? See [docs/FAQ.md](docs/FAQ.md).
 
-Not into parsers? There are also small CLI/docs issues labelled `good first issue`: `unexport stats`, `--format json`, `unexport search`, date filters, FAQ.
+Not into parsers? There are also small CLI/docs issues labelled `good first issue`: `unexport stats`, `--format json`, date filters, FAQ.
 
 ## How it works
 
@@ -62,6 +62,7 @@ unexport detect <path>                 # which extractor recognises this export
 unexport convert <path> [-o DIR]       # convert (file, folder or zip) to Markdown + JSON
 unexport convert <path> --format json  # write files and print one JSON summary with manifest entries
 unexport convert <path> --dry-run      # preview without writing
+unexport search <query> [DIR]          # find text in converted Markdown (default: ./unexported)
 unexport anonymize <path> [-o OUT]     # scrub personal data from text files
 unexport new-extractor <name>          # scaffold a new extractor (in a repo checkout)
 ```
