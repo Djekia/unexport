@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__
 from .anonymize import anonymize_file
 from .core import cleanup, detect, extract, registry, unpack
+from .stats import ManifestError, read_manifest, render_stats
 from .writers import write_items
 
 _TEXT_SUFFIXES = {".json", ".jsonl", ".js", ".txt", ".md", ".csv", ".html", ".xml", ".yaml", ".yml"}
@@ -88,6 +89,17 @@ def _iter_text_files(path: Path):
     for file in sorted(path.rglob("*")):
         if file.is_file() and file.suffix.lower() in _TEXT_SUFFIXES:
             yield file
+
+
+def _cmd_stats(args: argparse.Namespace) -> int:
+    outdir = Path(args.path)
+    try:
+        rows = read_manifest(outdir)
+    except ManifestError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    print(render_stats(outdir, rows))
+    return 0
 
 
 def _cmd_anonymize(args: argparse.Namespace) -> int:
@@ -222,6 +234,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-e", "--extractor", help="force a specific extractor")
     p.add_argument("--dry-run", action="store_true", help="list items without writing files")
     p.set_defaults(func=_cmd_convert)
+
+    p = sub.add_parser("stats", help="summarise an output folder")
+    p.add_argument("path", nargs="?", default="unexported", help="output folder (default: unexported)")
+    p.set_defaults(func=_cmd_stats)
 
     p = sub.add_parser("anonymize", help="scrub emails, phones, IPs and tokens from text files")
     p.add_argument("path")
