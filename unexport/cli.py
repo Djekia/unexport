@@ -71,6 +71,24 @@ def _cmd_convert(args: argparse.Namespace) -> int:
         return 0
 
     written = write_items(items, outdir)
+    if args.format == "json":
+        payload = {
+            "written": len(written),
+            "out": str(outdir),
+            "items": [
+                {
+                    "path": path.relative_to(outdir).as_posix(),
+                    "source": item.source,
+                    "kind": item.kind,
+                    "title": item.title,
+                    "created_at": item.created_at,
+                    "item_id": item.item_id,
+                }
+                for path, item in zip(written, items)
+            ],
+        }
+        print(json.dumps(payload, ensure_ascii=False))
+        return 0
     counts: dict[str, int] = {}
     for item in items:
         counts[item.source] = counts.get(item.source, 0) + 1
@@ -221,6 +239,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--output", default="unexported", help="output folder (default: unexported)")
     p.add_argument("-e", "--extractor", help="force a specific extractor")
     p.add_argument("--dry-run", action="store_true", help="list items without writing files")
+    p.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="stdout format: text summary (default) or one JSON object",
+    )
     p.set_defaults(func=_cmd_convert)
 
     p = sub.add_parser("anonymize", help="scrub emails, phones, IPs and tokens from text files")
