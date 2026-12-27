@@ -19,7 +19,7 @@ my-data/
     └── alice.md         # conversation, with frontmatter + quoted messages
 ```
 
-## Supported today (14)
+## Supported today (15)
 
 | App | What you get | Export to grab |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ my-data/
 | **Google Keep** | one `.md` per note, checklists as `- [ ]` | takeout.google.com → Keep → `Takeout/Keep/*.json` |
 | **Instagram** | one `.md` per DM thread, photos/links noted | Accounts Center → Download your information → Messages (JSON) |
 | **X / Twitter** | one `.md` per post, with metrics | Settings → Download an archive → `data/tweets.js` |
+| **Discord** | one `.md` per channel, from the "Request all of my Data" package (JSON or CSV) | Settings → Advanced → Request all of my data |
 | **Kindle** | one `.md` per book with highlights, from CSV or `My Clippings.txt` | Manage Your Content and Devices → Request My Data |
 | **Spotify** | one `.md` per month of streaming history | Account → Privacy → Download your data → `StreamingHistory_music_*.json` |
 | **YouTube** | one `.md` digest per month of watch history | Takeout → YouTube and YouTube Music → JSON → `watch-history.json` |
@@ -44,7 +45,7 @@ my-data/
 
 Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md). Stuck on a real export? See [docs/FAQ.md](docs/FAQ.md).
 
-Not into parsers? There are also small CLI/docs issues labelled `good first issue`: `unexport stats`, `--format json`, date filters, FAQ.
+Not into parsers? There are also small CLI/docs issues labelled `good first issue` — see the [issues](https://github.com/Wa6m/unexport/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ## How it works
 
@@ -90,6 +91,10 @@ Thanks to everyone who added an app:
 - [@Alitan999](https://github.com/Alitan999) — Google Maps Timeline, Kindle extractors
 - [@noeljj77](https://github.com/noeljj77) — Goodreads, Reddit, YouTube, Trello, Strava extractors
 - [@Mr-Neutr0n](https://github.com/Mr-Neutr0n) — Spotify extractor
+- [@Vivekbhamboo7](https://github.com/Vivekbhamboo7) — Discord extractor
+- [@Djekia](https://github.com/Djekia) — `unexport stats`, `unexport search`
+- [@nihad-ibrahimov](https://github.com/nihad-ibrahimov) — `convert --format json`
+- [@Song-d-s](https://github.com/Song-d-s) — FAQ / troubleshooting guide
 <!-- CONTRIBUTORS:END -->
 
 ## License
