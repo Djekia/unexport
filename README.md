@@ -42,9 +42,9 @@ my-data/
 
 **Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Google Calendar · Gmail · Notion · Obsidian · Apple Notes · Google Tasks · Google Chat · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
 
-Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md).
+Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md). Stuck on a real export? See [docs/FAQ.md](docs/FAQ.md).
 
-Not into parsers? There are also small CLI/docs issues labelled `good first issue`: `--format json`, `unexport search`, date filters, FAQ.
+Not into parsers? There are also small CLI/docs issues labelled `good first issue`: `unexport stats`, `--format json`, date filters, FAQ.
 
 ## How it works
 
@@ -60,8 +60,9 @@ Not into parsers? There are also small CLI/docs issues labelled `good first issu
 unexport list                          # available extractors
 unexport detect <path>                 # which extractor recognises this export
 unexport convert <path> [-o DIR]       # convert (file, folder or zip) to Markdown + JSON
+unexport convert <path> --format json  # write files and print one JSON summary with manifest entries
 unexport convert <path> --dry-run      # preview without writing
-unexport stats [DIR]                   # summarise an output folder (default: ./unexported)
+unexport search <query> [DIR]          # find text in converted Markdown (default: ./unexported)
 unexport stats [DIR]                   # summarise an output folder (default: ./unexported)
 unexport anonymize <path> [-o OUT]     # scrub personal data from text files
 unexport new-extractor <name>          # scaffold a new extractor (in a repo checkout)

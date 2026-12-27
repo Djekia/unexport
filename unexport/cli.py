@@ -10,6 +10,7 @@ from . import __version__
 from .anonymize import anonymize_file
 from .core import cleanup, detect, extract, registry, unpack
 from .stats import ManifestError, read_manifest, render_stats
+from .search import render_matches, search_folder
 from .writers import write_items
 
 _TEXT_SUFFIXES = {".json", ".jsonl", ".js", ".txt", ".md", ".csv", ".html", ".xml", ".yaml", ".yml"}
@@ -66,12 +67,22 @@ def _cmd_convert(args: argparse.Namespace) -> int:
         return 1
 
     if args.dry_run:
+        if args.format == "json":
+            rows = [{"source": item.source, "kind": item.kind, "title": item.title} for item in items]
+            print(json.dumps({"written": 0, "out": str(outdir), "items": rows}))
+            return 0
         for item in items:
             print(f"[{item.source}] {item.kind}: {item.title}")
         print(f"\n{len(items)} items would be written to {outdir}")
         return 0
 
     written = write_items(items, outdir)
+    if args.format == "json":
+        with (outdir / "manifest.jsonl").open(encoding="utf-8") as manifest:
+            rows = [json.loads(line) for line in manifest]
+        print(json.dumps({"written": len(written), "out": str(outdir), "items": rows}))
+        return 0
+
     counts: dict[str, int] = {}
     for item in items:
         counts[item.source] = counts.get(item.source, 0) + 1
@@ -99,6 +110,19 @@ def _cmd_stats(args: argparse.Namespace) -> int:
         print(str(exc), file=sys.stderr)
         return 1
     print(render_stats(outdir, rows))
+    return 0
+
+
+def _cmd_search(args: argparse.Namespace) -> int:
+    if not args.query.strip():
+        print("Search query must not be empty.", file=sys.stderr)
+        return 2
+    folder = Path(args.path)
+    if not folder.is_dir():
+        print(f"Not found: {folder}", file=sys.stderr)
+        return 1
+    matches = search_folder(folder, args.query)
+    print(render_matches(matches))
     return 0
 
 
@@ -232,12 +256,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("path", help="export file, folder, or zip")
     p.add_argument("-o", "--output", default="unexported", help="output folder (default: unexported)")
     p.add_argument("-e", "--extractor", help="force a specific extractor")
+    p.add_argument("--format", choices=("text", "json"), default="text", help="summary format (default: text)")
     p.add_argument("--dry-run", action="store_true", help="list items without writing files")
     p.set_defaults(func=_cmd_convert)
 
     p = sub.add_parser("stats", help="summarise an output folder")
     p.add_argument("path", nargs="?", default="unexported", help="output folder (default: unexported)")
     p.set_defaults(func=_cmd_stats)
+    p = sub.add_parser("search", help="search converted Markdown for a literal string")
+    p.add_argument("query", help="case-insensitive literal text to find")
+    p.add_argument("path", nargs="?", default="unexported", help="output folder (default: unexported)")
+    p.set_defaults(func=_cmd_search)
 
     p = sub.add_parser("anonymize", help="scrub emails, phones, IPs and tokens from text files")
     p.add_argument("path")
