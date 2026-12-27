@@ -63,6 +63,7 @@ unexport convert <path> [-o DIR]       # convert (file, folder or zip) to Markdo
 unexport convert <path> --format json  # write files and print one JSON summary with manifest entries
 unexport convert <path> --dry-run      # preview without writing
 unexport search <query> [DIR]          # find text in converted Markdown (default: ./unexported)
+unexport stats [DIR]                   # summarise an output folder (default: ./unexported)
 unexport anonymize <path> [-o OUT]     # scrub personal data from text files
 unexport new-extractor <name>          # scaffold a new extractor (in a repo checkout)
 ```
