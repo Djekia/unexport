@@ -63,6 +63,7 @@ unexport detect <path>                 # which extractor recognises this export
 unexport convert <path> [-o DIR]       # convert (file, folder or zip) to Markdown + JSON
 unexport convert <path> --format json  # write files and print one JSON summary with manifest entries
 unexport convert <path> --dry-run      # preview without writing
+unexport convert <path> --since 2024-01-01 --until 2024-12-31  # keep only items in that date range
 unexport search <query> [DIR]          # find text in converted Markdown (default: ./unexported)
 unexport stats [DIR]                   # summarise an output folder (default: ./unexported)
 unexport anonymize <path> [-o OUT]     # scrub personal data from text files
