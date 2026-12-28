@@ -94,7 +94,7 @@ Thanks to everyone who added an app:
 - [@noeljj77](https://github.com/noeljj77) — Goodreads, Reddit, YouTube, Trello, Strava extractors
 - [@Mr-Neutr0n](https://github.com/Mr-Neutr0n) — Spotify extractor
 - [@Vivekbhamboo7](https://github.com/Vivekbhamboo7) — Discord extractor
-- [@Djekia](https://github.com/Djekia) — `unexport stats`, `unexport search`
+- [@Djekia](https://github.com/Djekia) — `unexport stats`, `unexport search`, `--since/--until` filters, Obsidian extractor
 - [@nihad-ibrahimov](https://github.com/nihad-ibrahimov) — `convert --format json`
 - [@Song-d-s](https://github.com/Song-d-s) — FAQ / troubleshooting guide
 <!-- CONTRIBUTORS:END -->
