@@ -4,6 +4,7 @@ from unexport.core import detect, extract, extract_all
 from unexport.extractors.chatgpt import ChatGPTExtractor
 from unexport.extractors.google_keep import GoogleKeepExtractor
 from unexport.extractors.instagram import InstagramExtractor
+from unexport.extractors.obsidian import ObsidianExtractor, _split_frontmatter
 from unexport.extractors.telegram import TelegramExtractor
 from unexport.extractors.twitter import TwitterExtractor
 from unexport.extractors.whatsapp import WhatsAppExtractor, parse_chat
@@ -92,3 +93,59 @@ def test_zip_roundtrip(tmp_path):
     assert items[0].title == "Trip to Lisbon"
     assert list(extract_all(archive))
     shutil.rmtree(tmp_path, ignore_errors=True)
+
+
+def test_obsidian_extracts_notes_and_skips_templates():
+    vault = FIXTURES / "obsidian"
+    assert ObsidianExtractor.detect(vault)
+    items = list(ObsidianExtractor.extract(vault))
+    assert [item.item_id for item in items] == ["Daily/2024-03-12", "Projects/Reading list"]
+
+    daily = items[0]
+    assert daily.source == "obsidian"
+    assert daily.kind == "note"
+    assert daily.title == "Tuesday standup notes"
+    assert daily.created_at == "2024-03-12"
+    assert daily.metadata["tags"] == ["daily", "work"]
+    assert daily.metadata["aliases"] == ["Standup"]
+    assert daily.metadata["path"] == "Daily/2024-03-12.md"
+    assert daily.metadata["wikilinks"] == ["Projects/Roadmap", "Mira"]
+    assert "Tuesday standup" in daily.body
+    assert "title:" not in daily.body
+
+    reading = items[1]
+    assert reading.title == "Reading list"
+    assert reading.metadata["path"] == "Projects/Reading list.md"
+    assert reading.metadata["wikilinks"] == ["Daily/2024-03-12", "Projects/Roadmap"]
+    assert reading.created_at  # falls back to the file modification time
+    assert all("Meeting template" not in item.body for item in items)
+
+
+def test_obsidian_detection_needs_the_config_folder_and_a_note(tmp_path):
+    (tmp_path / "note.md").write_text("# Just a folder of Markdown\n", encoding="utf-8")
+    assert not ObsidianExtractor.detect(tmp_path)
+    (tmp_path / ".obsidian").mkdir()
+    assert ObsidianExtractor.detect(tmp_path)
+    (tmp_path / "note.md").unlink()
+    assert not ObsidianExtractor.detect(tmp_path)
+    (tmp_path / "Templates").mkdir()
+    (tmp_path / "Templates" / "t.md").write_text("# template\n", encoding="utf-8")
+    assert not ObsidianExtractor.detect(tmp_path)
+
+
+def test_obsidian_frontmatter_parser_handles_lists_and_unclosed_blocks():
+    meta, body = _split_frontmatter(
+        "---\n"
+        "tags:\n"
+        "  - one\n"
+        "  - two\n"
+        "title: 'Quoted'\n"
+        "---\n"
+        "\n"
+        "Hello\n"
+    )
+    assert meta == {"tags": ["one", "two"], "title": "Quoted"}
+    assert body == "Hello"
+    meta, body = _split_frontmatter("---\ntitle: no closing fence\n# Still body\n")
+    assert meta == {}
+    assert body.startswith("---")
