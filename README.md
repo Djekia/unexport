@@ -19,7 +19,7 @@ my-data/
     └── alice.md         # conversation, with frontmatter + quoted messages
 ```
 
-## Supported today (15)
+## Supported today (16)
 
 | App | What you get | Export to grab |
 | --- | --- | --- |
@@ -38,10 +38,11 @@ my-data/
 | **Goodreads** | one `.md` per book with rating, shelves, review, notes | My Books → Import/Export → `goodreads_library_export.csv` |
 | **Reddit** | one `.md` per post and per comment | Settings → Request your data → `posts.csv`, `comments.csv` |
 | **Trello** | one `.md` per card, with board, list, labels, due date, checklists, comments | Board → Menu → Export as JSON |
+| **Obsidian** | one `.md` per note, frontmatter in metadata, wikilinks listed | Point unexport at your vault folder |
 
 ## Wanted — pick one and ship it
 
-**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Google Calendar · Gmail · Notion · Obsidian · Apple Notes · Google Tasks · Google Chat · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
+**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Google Calendar · Gmail · Notion · Apple Notes · Google Tasks · Google Chat · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
 
 Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md). Stuck on a real export? See [docs/FAQ.md](docs/FAQ.md).
 
