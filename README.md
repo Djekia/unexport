@@ -19,7 +19,7 @@ my-data/
     └── alice.md         # conversation, with frontmatter + quoted messages
 ```
 
-## Supported today (16)
+## Supported today (17)
 
 | App | What you get | Export to grab |
 | --- | --- | --- |
@@ -39,10 +39,11 @@ my-data/
 | **Reddit** | one `.md` per post and per comment | Settings → Request your data → `posts.csv`, `comments.csv` |
 | **Trello** | one `.md` per card, with board, list, labels, due date, checklists, comments | Board → Menu → Export as JSON |
 | **Obsidian** | one `.md` per note, frontmatter in metadata, wikilinks listed | Point unexport at your vault folder |
+| **Google Tasks** | one `.md` per task list, tasks as `- [ ]` / `- [x]` | takeout.google.com → Tasks → `Takeout/Tasks/Tasks.json` |
 
 ## Wanted — pick one and ship it
 
-**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Google Calendar · Gmail · Notion · Apple Notes · Google Tasks · Google Chat · Evernote · TickTick · Google Tasks · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
+**Signal · Snapchat · Messenger · Viber · Line · WeChat · TikTok · Apple Health · Garmin · Fitbit · Pocket · Todoist · Joplin · Google Calendar · Gmail · Notion · Apple Notes · Google Chat · Evernote · TickTick · Uber · Steam · Discord · Slack · Teams · Bluesky · Pinterest · Twitch · Substack · Mastodon**
 
 Missing yours? [Open an issue](https://github.com/Wa6m/unexport/issues) or, better, [add it yourself in an evening](docs/ADD_EXTRACTOR.md). Stuck on a real export? See [docs/FAQ.md](docs/FAQ.md).
 
@@ -97,6 +98,7 @@ Thanks to everyone who added an app:
 - [@Djekia](https://github.com/Djekia) — `unexport stats`, `unexport search`, `--since/--until` filters, Obsidian extractor
 - [@nihad-ibrahimov](https://github.com/nihad-ibrahimov) — `convert --format json`
 - [@Song-d-s](https://github.com/Song-d-s) — FAQ / troubleshooting guide
+- [@4onv](https://github.com/4onv) — Google Tasks extractor
 <!-- CONTRIBUTORS:END -->
 
 ## License
